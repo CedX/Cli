@@ -69,6 +69,6 @@ type PowerShellCommand(httpClient: HttpClient) as this =
     printn "Fetching the list of PowerShell releases..."
     let metadataUrl = "https://raw.githubusercontent.com/PowerShell/PowerShell/master/tools/metadata.json"
     match! httpClient.GetFromJsonAsync<PowerShellRelease> metadataUrl with
-    | null -> return failwith "Unable to fetch the list of PowerShell releases."
-    | release -> return Version.Parse release.StableReleaseTag[1..]
+    | Null -> return failwith "Unable to fetch the list of PowerShell releases."
+    | NonNull release -> return Version.Parse release.StableReleaseTag[1..]
   }

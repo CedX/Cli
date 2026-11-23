@@ -73,6 +73,6 @@ type GiteaCommand(httpClient: HttpClient) as this =
   member private _.FetchLatestVersion(): Task<Version> = task {
     printn "Fetching the list of Gitea releases..."
     match! httpClient.GetFromJsonAsync<Dictionary<string, GiteaRelease>> "https://dl.gitea.com/gitea/version.json" with
-    | null -> return failwith "Unable to fetch the list of Gitea releases."
-    | releases -> return releases |> Seq.head |> fun release -> Version.Parse release.Value.Version
+    | Null -> return failwith "Unable to fetch the list of Gitea releases."
+    | NonNull releases -> return releases |> Seq.head |> fun release -> Version.Parse release.Value.Version
   }

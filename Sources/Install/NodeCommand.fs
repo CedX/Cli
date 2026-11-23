@@ -73,8 +73,8 @@ type NodeCommand(httpClient: HttpClient) as this =
     printn "Fetching the list of Node.js releases..."
     let versionPattern = Regex @"^v\d+(\.\d+){2}$"
     match! httpClient.GetFromJsonAsync<NodeRelease list> "https://nodejs.org/dist/index.json" with
-    | null -> return failwith "Unable to fetch the list of Node.js releases."
-    | releases ->
+    | Null -> return failwith "Unable to fetch the list of Node.js releases."
+    | NonNull releases ->
       return releases
       |> List.find (fun release -> versionPattern.IsMatch release.Version)
       |> fun release -> Version.Parse release.Version[1..]

@@ -38,8 +38,8 @@ module Diagnostics =
     let message = $"{startInfo.FileName} {startInfo.Arguments}"
 
     match Process.Start startInfo with
-    | null -> failwith message
-    | disposable ->
+    | Null -> failwith message
+    | NonNull disposable ->
       use startedProcess = disposable
       let stdout = startedProcess.StandardOutput.ReadToEnd().Trim()
       startedProcess.WaitForExit()

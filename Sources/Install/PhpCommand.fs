@@ -83,8 +83,8 @@ type PhpCommand(httpClient: HttpClient) as this =
   member private _.FetchLatestVersion(): Task<Version> = task {
     printn "Fetching the list of PHP releases..."
     match! httpClient.GetFromJsonAsync<Dictionary<string, PhpRelease>> "https://www.php.net/releases/?json" with
-    | null -> return failwith "Unable to fetch the list of PHP releases."
-    | releases -> return releases |> Seq.head |> fun release -> Version.Parse release.Value.Version
+    | Null -> return failwith "Unable to fetch the list of PHP releases."
+    | NonNull releases -> return releases |> Seq.head |> fun release -> Version.Parse release.Value.Version
   }
 
   /// Registers the PHP interpreter with the event log.
