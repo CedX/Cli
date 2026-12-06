@@ -46,10 +46,18 @@ module Tools =
     printn message
 
   /// Invokes the specified command.
-  let startProcess (command: string) (arguments: string) =
+  let startProcessWith (startInfo: ProcessStartInfo) =
     try
-      use startedProcess = Process.Start(command, arguments)
-      startedProcess.WaitForExit()
-      if startedProcess.ExitCode <> 0 then failwith ($"Command failed: {command} {arguments}".TrimEnd())
+      let error = $"Command failed: {startInfo.FileName} {startInfo.Arguments}".TrimEnd()
+      match Process.Start startInfo with
+      | Null -> failwith error
+      | NonNull disposable ->
+        use startedProcess = disposable
+        startedProcess.WaitForExit()
+        if startedProcess.ExitCode <> 0 then failwith error
     with
       ex -> writeError ex.Message
+
+  /// Invokes the specified command.
+  let startProcess (command: string) (arguments: string) =
+    startProcessWith (ProcessStartInfo(command, arguments))
