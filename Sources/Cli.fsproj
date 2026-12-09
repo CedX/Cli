@@ -36,11 +36,11 @@
 	<ItemGroup>
 		<!-- TODO <PackageReference Include="Belin.Sql.FSharp" Version="2026.12.1" /> -->
 		<PackageReference Include="Belin.Which.FSharp" Version="2026.11.0" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
 		<PackageReference Include="MySqlConnector" Version="3.0.0" />
 		<PackageReference Include="System.CommandLine" Version="3.0.1" />
-		<PackageReference Include="System.Management.Automation" Version="7.7.0" />
-		<PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.0" />
+		<PackageReference Include="System.Management.Automation" Version="7.7.1" />
+		<PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.1" />
 		<ProjectReference Include="D:/FSharp/Sql/Sources/Sql.fsproj" />
 	</ItemGroup>
 
