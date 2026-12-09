@@ -10,7 +10,7 @@ open System.Xml
 open System.Xml.Serialization
 
 /// Provides information about a web application.
-[<XmlRoot("Configuration")>]
+[<XmlRoot "Configuration">]
 type ApplicationManifest() =
 
   /// The application description.
@@ -31,7 +31,7 @@ type ApplicationManifest() =
     match (Path.GetExtension path |> defaultIfNull "").ToLowerInvariant() with
     | ".config" | ".xml" ->
       use xmlReader = XmlReader.Create path
-      XmlSerializer(typeof<ApplicationManifest>).Deserialize xmlReader :?> ApplicationManifest | null |> defaultIfNull emptyManifest
+      XmlSerializer(typeof<ApplicationManifest>).Deserialize xmlReader :?> ApplicationManifest|null |> defaultIfNull emptyManifest
     | ".json" ->
       JsonSerializer.Deserialize<ApplicationManifest>(File.ReadAllText path, JsonSerializerOptions.Web) |> defaultIfNull emptyManifest
     | ".psd1" ->

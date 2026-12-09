@@ -8,6 +8,10 @@ open System
 [<AutoOpen>]
 module Connection =
 
+  /// The name of the information schema.
+  [<Literal>]
+  let InformationSchema = "information_schema"
+
   /// The list of local host addresses.
   let LocalHosts = [| "::1"; "127.0.0.1"; "localhost" |]
 
@@ -26,7 +30,7 @@ module Connection =
       let builder = MySqlConnectionStringBuilder(
         Server = connectionUri.Host,
         Port = (if connectionUri.IsDefaultPort then 3306u else uint connectionUri.Port),
-        Database = (if database.Length > 0 then database else "information_schema"),
+        Database = (if database.Length > 0 then database else InformationSchema),
         UserID = userId,
         Password = password,
         ConvertZeroDateTime = true,
@@ -42,13 +46,13 @@ module Connection =
 
     /// Gets the list of columns contained in the specified table.
     member this.GetColumns(table: Table): Column seq =
-      let sql = "
+      let sql = $"
         SELECT *
-        FROM information_schema.COLUMNS
+        FROM {InformationSchema}.COLUMNS
         WHERE TABLE_SCHEMA = @Schema AND TABLE_NAME = @Name
         ORDER BY ORDINAL_POSITION"
 
-      this.Query<Column>(sql, ParameterCollection [
+      this.Query<Column>(sql, [
         "Name", table.Name :> objnull
         "Schema", table.Schema
       ])
@@ -59,21 +63,21 @@ module Connection =
 
     /// Gets the list of schemas hosted by a database server.
     member this.GetSchemas(): Schema seq =
-      this.Query<Schema> "
+      this.Query<Schema> $"
         SELECT *
-        FROM information_schema.SCHEMATA
+        FROM {InformationSchema}.SCHEMATA
         WHERE SCHEMA_NAME NOT IN ('information_schema', 'mysql', 'performance_schema', 'sys')
         ORDER BY SCHEMA_NAME"
 
     /// Gets the list of tables contained in the specified schema.
     member this.GetTables(schema: Schema): Table seq =
-      let sql = "
+      let sql = $"
         SELECT *
-        FROM information_schema.TABLES
+        FROM {InformationSchema}.TABLES
         WHERE TABLE_SCHEMA = @Name AND TABLE_TYPE = @Type
         ORDER BY TABLE_NAME"
 
-      this.Query<Table>(sql, ParameterCollection [
+      this.Query<Table>(sql, [
         "Name", schema.Name :> objnull
         "Type", TableType.BaseTable
       ])
