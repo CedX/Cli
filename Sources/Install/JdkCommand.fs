@@ -13,7 +13,7 @@ type JdkCommand(httpClient: HttpClient) as this =
 
   /// The path to the destination directory.
   let destinationArgument =
-    DestinationArgument(if OperatingSystem.IsWindows() then @"C:\Program Files\Node.js" else "/usr/local")
+    DestinationArgument(if OperatingSystem.IsWindows() then @"C:\Program Files\OpenJDK" else "/usr/local")
 
   /// The major version of the Java development kit.
   let versionOption = Option<int>(
