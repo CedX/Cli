@@ -73,7 +73,7 @@ type MySqlRestoreCommand() =
       let startInfo = ProcessStartInfo("mysql", arguments, CreateNoWindow = true, RedirectStandardError = true)
       match Process.Start startInfo with
       | Null ->
-        let ex = ApplicationFailedException $"{startInfo.FileName} {startInfo.Arguments}"
+        let ex = ApplicationFailedException $"Command failed: {startInfo.FileName} {startInfo.Arguments}".TrimEnd()
         ErrorRecord(ex, "ApplicationFailed", ErrorCategory.OperationStopped, startInfo)
       | NonNull disposable ->
         use startedProcess = disposable

@@ -20,7 +20,7 @@ type Compression =
 
     let startInfo = ProcessStartInfo("tar", arguments, CreateNoWindow = true, RedirectStandardError = true)
     match Process.Start startInfo with
-    | Null -> failwith $"{startInfo.FileName} {startInfo.Arguments}"
+    | Null -> failwith ($"Command failed: {startInfo.FileName} {startInfo.Arguments}".TrimEnd())
     | NonNull disposable ->
       use startedProcess = disposable
       let stderr = startedProcess.StandardError.ReadToEnd().Trim()

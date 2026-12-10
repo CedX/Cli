@@ -35,7 +35,7 @@ module Diagnostics =
   /// Runs the specified command with the `--version` argument, and returns its standard output.
   let getExecutableVersion (command: string): string =
     let startInfo = ProcessStartInfo(command, ["--version"], CreateNoWindow = true, RedirectStandardOutput = true)
-    let message = $"{startInfo.FileName} {startInfo.Arguments}"
+    let message = $"Command failed: {startInfo.FileName} {startInfo.Arguments}".TrimEnd()
 
     match Process.Start startInfo with
     | Null -> failwith message

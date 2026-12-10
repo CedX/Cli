@@ -100,7 +100,7 @@ module Nssm =
   let run (nssmPath: string) (command: string) (service: string) (arguments: string seq) =
     let startInfo = ProcessStartInfo(nssmPath, [command; service] |> Seq.append arguments, CreateNoWindow = true, RedirectStandardError = true)
     match Process.Start startInfo with
-    | Null -> failwith $"{startInfo.FileName} {startInfo.Arguments}"
+    | Null -> failwith ($"Command failed: {startInfo.FileName} {startInfo.Arguments}".TrimEnd())
     | NonNull disposable ->
       use startedProcess = disposable
       let stderr = startedProcess.StandardError.ReadToEnd().Trim()
