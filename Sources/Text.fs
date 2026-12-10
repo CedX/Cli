@@ -43,5 +43,5 @@ module Text =
     else
       match File.ReadAllBytes file.FullName with
       | [||] -> None
-      | bytes when Array.IndexOf(bytes, 0uy, 0, Math.Min(bytes.Length, 8_000)) < 0 -> Some bytes
+      | bytes when Array.IndexOf(bytes, 0uy, 0, min bytes.Length 8_000) < 0 -> Some bytes
       | _ -> None
