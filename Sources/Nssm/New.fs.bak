@@ -29,7 +29,7 @@ type NssmNew() =
 
   /// The account used by the service as the logon account.
   [<Parameter; Credential>]
-  member val Credential: PSCredential | null = null with get, set
+  member val Credential: PSCredential|null = null with get, set
 
   /// Value indicating whether to start the service after its registration.
   [<Parameter>]
@@ -82,8 +82,8 @@ type NssmNew() =
         ServiceProcess.startService serviceController
 
       match this.Credential with
-      | null -> ()
-      | credential ->
+      | Null -> ()
+      | NonNull credential ->
         let password = if credential.Password.Length > 0 then credential.GetNetworkCredential().Password else ""
         Nssm.run nssmPath "set" service.Manifest.Id ["ObjectName"; credential.UserName; password]
 

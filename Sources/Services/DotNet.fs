@@ -26,11 +26,11 @@ type DotNetPropertyGroup() =
   member val Product = "" with get, set
 
 /// Represents the contents of a .NET project file.
-[<XmlRoot("Project")>]
+[<XmlRoot "Project">]
 type DotNetProject() =
 
   /// The property groups.
-  [<XmlElement("PropertyGroup")>]
+  [<XmlElement "PropertyGroup">]
   member val PropertyGroups: DotNetPropertyGroup array = [||] with get, set
 
 /// Represents a .NET service.
@@ -47,7 +47,7 @@ type DotNetService(path: string) as this =
       |> Seq.exactlyOne
 
     use xmlReader = XmlReader.Create manifestPath
-    let manifest = XmlSerializer(typeof<DotNetProject>).Deserialize xmlReader :?> DotNetProject | null |> defaultIfNull (DotNetProject())
+    let manifest = XmlSerializer(typeof<DotNetProject>).Deserialize xmlReader :?> DotNetProject|null |> defaultIfNull (DotNetProject())
 
     let mutable project = struct {| AssemblyName = ""; Platforms = ""; OutDir = "" |}
     for propertyGroup in manifest.PropertyGroups do
