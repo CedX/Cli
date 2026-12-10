@@ -21,10 +21,10 @@ module Connection =
     /// Creates a new MySQL connection from the specified connection URI.
     static member OfUri(connectionUri: Uri): MySqlConnection =
       let userId, password =
-        match connectionUri.UserInfo.Split(':', 2) with
+        match connectionUri.UserInfo.Split(':', 2) |> Array.map Uri.UnescapeDataString with
         | [||] -> "root", ""
-        | [| userId |] -> Uri.UnescapeDataString userId, ""
-        | parts -> Uri.UnescapeDataString parts[0], Uri.UnescapeDataString parts[1]
+        | [| userId |] -> userId, ""
+        | parts -> parts[0], parts[1]
 
       let database = connectionUri.AbsolutePath.Trim '/'
       let builder = MySqlConnectionStringBuilder(

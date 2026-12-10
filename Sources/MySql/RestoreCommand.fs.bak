@@ -37,10 +37,10 @@ type MySqlRestoreCommand() =
     let connectionUri = nonNull this.Uri
     let query = HttpUtility.ParseQueryString connectionUri.Query
     let userId, password =
-      match connectionUri.UserInfo.Split(':', 2) with
+      match connectionUri.UserInfo.Split(':', 2) |> Array.map Uri.UnescapeDataString with
       | [||] -> "root", ""
-      | [| userId |] -> Uri.UnescapeDataString userId, ""
-      | parts -> Uri.UnescapeDataString parts[0], Uri.UnescapeDataString parts[1]
+      | [| userId |] -> userId, ""
+      | parts -> parts[0], parts[1]
 
     let scriptBlock = ScriptBlock.Create(string (StringBuilder("Get-ChildItem -File")
       .Append(if this.ParameterSetName = "Path" then " -Path $args[0]" else " -LiteralPath $args[0]")
