@@ -47,7 +47,7 @@ type SetCharsetCommand() as this =
       let tables =
         schemas |> Seq.collect (fun schema ->
           if Array.isEmpty tableNames then connection.GetTables schema
-          else tableNames |> Seq.map (fun table -> { Table.Default with Name = table; Schema = schema.Name}))
+          else tableNames |> Seq.map (fun table -> { Table.Default with Name = table; Schema = schema.Name }))
 
       for table in tables do
         let sql = $"
