@@ -10,7 +10,7 @@ open System.Text
 open System.Web
 
 /// Restores a set of MariaDB/MySQL tables.
-type MySqlRestoreCommand() =
+type RestoreCommand() =
   inherit Command("restore", "Restore a set of MariaDB/MySQL tables.")
 
   /// The connection URI.
