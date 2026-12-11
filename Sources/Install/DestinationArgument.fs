@@ -7,6 +7,6 @@ open System.IO
 type DestinationArgument(defaultValue: string) as this =
   inherit Argument<DirectoryInfo> "destination"
   do
-    this.DefaultValueFactory <- fun _ -> DirectoryInfo defaultValue
     this.Description <- "The path to the destination directory."
+    this.DefaultValueFactory <- fun _ -> DirectoryInfo defaultValue
     this.AcceptLegalFilePathsOnly() |> ignore<Argument<DirectoryInfo>>

@@ -28,7 +28,7 @@ type PhpCommand(httpClient: HttpClient) as this =
 
   /// Value indicating whether to register the PHP interpreter with the event log.
   let registerEventSourceOption =
-    Option<bool>("--register-event-source", Description = "Value indicating whether to register the PHP interpreter with the event log.")
+    Option<bool>("--register-event-source", Description = "Whether to register the PHP interpreter with the event log.")
 
   do
     this.Arguments.Add destinationArgument

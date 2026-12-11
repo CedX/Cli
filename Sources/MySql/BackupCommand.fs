@@ -15,11 +15,10 @@ type BackupCommand() as this =
   let uriArgument = UriArgument()
 
   /// The path to the destination directory.
-  let destinationArgument =
-    let argument = Argument<DirectoryInfo> "destination"
-    argument.DefaultValueFactory <- fun _ -> DirectoryInfo Environment.CurrentDirectory
-    argument.Description <- "The path to the destination directory."
-    argument.AcceptLegalFilePathsOnly()
+  let destinationArgument = Argument<DirectoryInfo>(
+    "destination",
+    Description = "The path to the destination directory.",
+    DefaultValueFactory = (fun _ -> DirectoryInfo Environment.CurrentDirectory)).AcceptLegalFilePathsOnly()
 
   /// The schema name.
   let schemaOption = SchemaOption()
@@ -53,8 +52,6 @@ type BackupCommand() as this =
       let directory = Directory.CreateDirectory (parseResult.GetRequiredValue destinationArgument).FullName
       for schema in schemas do
         let tables = tableNames |> Array.map (fun table -> { Table.Default with Name = table; Schema = schema.Name })
-        let object = if tables.Length = 1 then tables[0].QualifiedName else schema.Name
-        printn $"Exporting: {object}"
         this.ExportSqlDump(directory, connectionUri, schema, tables)
       0
     with ex ->
@@ -64,6 +61,8 @@ type BackupCommand() as this =
   /// Exports the specified schema to a SQL dump into the specified directory.
   member private _.ExportSqlDump(directory: DirectoryInfo, connectionUri: Uri, schema: Schema, tables: Table array) =
     let object = if tables.Length = 1 then tables[0].QualifiedName else schema.Name
+    printn $"Exporting: {object}"
+
     let query = HttpUtility.ParseQueryString connectionUri.Query
     let userId, password =
       match connectionUri.UserInfo.Split(':', 2) |> Array.map Uri.UnescapeDataString with
