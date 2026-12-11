@@ -9,12 +9,12 @@ open System.Net.Http
 module Container =
 
   /// The application assembly.
-  let internal Assembly = typeof<Belin.Cli.RootCommand>.Assembly
+  let internal assembly = typeof<Belin.Cli.RootCommand>.Assembly
 
   /// Registers the application commands.
   let configureCommands (services: IServiceCollection): IServiceCollection =
     let commands = query {
-      for definedType in Assembly.DefinedTypes do
+      for definedType in assembly.DefinedTypes do
       where (not definedType.IsAbstract && definedType.IsSubclassOf typeof<Command>)
       select (definedType.AsType())
     }
@@ -25,9 +25,10 @@ module Container =
   /// Registers the application services.
   let configureServices (services: IServiceCollection): IServiceCollection =
     services
-      .AddSingleton(Assembly)
+      .AddSingleton(assembly)
       .AddTransient<HttpClient>(fun _ ->
         let httpClient = new HttpClient()
-        httpClient.DefaultRequestHeaders.Add("User-Agent", $".NET/{Environment.Version} | Belin.Cli/{Assembly.GetName().Version}")
+        httpClient.DefaultRequestHeaders.Add("User-Agent", $".NET/{Environment.Version} | Belin.Cli/{assembly.GetName().Version}")
+        httpClient.Timeout <- TimeSpan.FromMinutes 2L
         httpClient
       )

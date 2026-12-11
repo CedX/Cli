@@ -75,7 +75,8 @@ type NodeCommand(httpClient: HttpClient) as this =
     match! httpClient.GetFromJsonAsync<NodeRelease list> "https://nodejs.org/dist/index.json" with
     | Null -> return failwith "Unable to fetch the list of Node.js releases."
     | NonNull releases ->
-      return releases
-      |> List.find (fun release -> versionPattern.IsMatch release.Version)
-      |> fun release -> Version.Parse release.Version[1..]
+      return
+        releases
+        |> List.find (fun release -> versionPattern.IsMatch release.Version)
+        |> fun release -> Version.Parse release.Version[1..]
   }

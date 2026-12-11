@@ -5,13 +5,13 @@ open System.Reflection
 
 // Customize the console title bar.
 Console.Title <-
-  Container.Assembly.GetCustomAttribute<AssemblyProductAttribute>()
+  Container.assembly.GetCustomAttribute<AssemblyProductAttribute>()
   |> nonNull
   |> _.Product
 
 // Configure the dependency container.
 let services =
-  new ServiceCollection()
+  ServiceCollection()
   |> Container.configureServices
   |> Container.configureCommands
 
