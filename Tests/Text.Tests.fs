@@ -15,4 +15,4 @@ type TextTests() =
   [<DataRow("/var/www/ps_modules/Pester/Pester.ps1", true)>]
   member _.IsExcludedFile(path: string, isExcluded: bool) =
     let excludedFolders = [| ".git"; "node_modules"; "obj"; "ps_modules"; "vendor" |]
-    excludedFolders |> Text.isExcludedFile (FileInfo path) |> Should.be isExcluded
+    FileInfo path |> Text.isExcludedFile excludedFolders |> Should.be isExcluded

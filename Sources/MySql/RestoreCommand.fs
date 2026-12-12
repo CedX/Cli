@@ -20,7 +20,8 @@ type RestoreCommand() as this =
 
   /// The pattern used to filter the list of files to be processed.
   let filterOption = Option<string>(
-    "--filter", [| "-f" |], Description = "The pattern used to filter the list of files.",
+    "--filter", [| "-f" |], HelpName = "pattern",
+    Description = "The pattern used to filter the list of files.",
     DefaultValueFactory = (fun _ -> "*.sql"))
 
   /// Value indicating whether to process the input path recursively.
