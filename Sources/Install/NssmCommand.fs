@@ -31,7 +31,7 @@ type NssmCommand() as this =
       printn $@"Copying the binary into the directory ""{destinationPath}""..."
       let executable = Path.Join(destinationPath, if OperatingSystem.IsWindows() then "nssm.exe" else "nssm")
       Directory.CreateDirectory destinationPath |> ignore<DirectoryInfo>
-      File.Copy(Nssm.getPath Architecture.Current, executable, overwrite = true)
+      File.Copy(NssmProgram.getPath Architecture.Current, executable, overwrite = true)
 
       if not (OperatingSystem.IsWindows()) then File.makeExecutable executable
       executable |> Diagnostics.getExecutableVersion |> printn

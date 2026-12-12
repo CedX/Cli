@@ -67,6 +67,8 @@
 		<Compile Include="MySql/*Command.fs" />
 		<Compile Include="MySql/*Module.fs" />
 
+		<Compile Include="Nssm/ApplicationManifest.fs" />
+		<Compile Include="Nssm/Service.fs" />
 		<!-- <Compile Include="Nssm/*Command.fs" />
 		<Compile Include="Nssm/*Module.fs" /> -->
 

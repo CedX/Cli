@@ -1,0 +1,42 @@
+namespace Belin.Cli.Nssm
+
+open System
+open System.IO
+
+/// Represents a service application.
+[<AbstractClass>]
+type Service(path: string) =
+  let mutable manifest = ApplicationManifest()
+  let mutable path = path |> Path.GetFullPath |> Path.TrimEndingDirectorySeparator
+
+  do
+    let manifestPath =
+      ["Sources/Server/Application"; "Sources/Server"; "Sources/Application"; "Sources"]
+      |> Seq.collect (fun folder -> ["config"; "json"; "psd1"; "xml"] |> Seq.map (fun ext -> Path.Join(path, $"{folder}/appsettings.{ext}")))
+      |> Seq.filter File.Exists
+      |> Seq.exactlyOne
+
+    manifest <- ApplicationManifest.Read manifestPath
+    if String.IsNullOrWhiteSpace manifest.Id then failwith "Unable to locate the service manifest."
+
+  /// The entry point of this service.
+  abstract EntryPoint: string with get
+
+  /// The name of the environment variable storing the service environment.
+  abstract EnvironmentVariable: string with get
+
+  /// Value indicating whether the service uses a 32-bit process.
+  member val Is32Bit = not Environment.Is64BitOperatingSystem with get, set
+
+  /// The service manifest.
+  member _.Manifest
+    with get() = manifest
+    and set(value: ApplicationManifest) = manifest <- value
+
+  /// The path to the service root directory.
+  member _.Path
+    with get() = path
+    and set(value: string) = path <- value
+
+  /// The program used to run this service.
+  abstract Program: string with get
