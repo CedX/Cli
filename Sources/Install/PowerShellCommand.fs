@@ -17,7 +17,7 @@ type PowerShellRelease = {
 
 /// Downloads and installs the latest PowerShell release.
 type PowerShellCommand(httpClient: HttpClient) as this =
-  inherit Command("powershell", "Install the latest PowerShell release.")
+  inherit Command("pwsh", "Install the latest PowerShell release.")
 
   /// The path to the destination directory.
   let destinationArgument =
