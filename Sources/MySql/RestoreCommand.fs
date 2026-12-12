@@ -14,21 +14,18 @@ type RestoreCommand() as this =
   let uriArgument = UriArgument()
 
   /// Specifies the path of the source file or directory.
-  let pathArgument = Argument<FileSystemInfo>(
-    "path",
-    Description = "The path to the source file or directory.",
-    DefaultValueFactory = (fun _ -> DirectoryInfo Environment.CurrentDirectory)).AcceptExistingOnly()
+  let pathArgument =
+    Argument<FileSystemInfo>("path", Description = "The path to the source file or directory.")
+      .AcceptExistingOnly()
 
   /// The pattern used to filter the list of files to be processed.
   let filterOption = Option<string>(
-    "--filter", [| "-f" |],
-    Description = "The pattern used to filter the list of files.",
+    "--filter", [| "-f" |], Description = "The pattern used to filter the list of files.",
     DefaultValueFactory = (fun _ -> "*.sql"))
 
   /// Value indicating whether to process the input path recursively.
-  let recurseOption = Option<bool>(
-    "--recurse", [| "-r" |],
-    Description = "Whether to process the input path recursively.")
+  let recurseOption =
+    Option<bool>("--recurse", [| "-r" |], Description = "Whether to process the input path recursively.")
 
   do
     this.Arguments.Add uriArgument

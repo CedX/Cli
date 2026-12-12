@@ -16,8 +16,7 @@ type BackupCommand() as this =
 
   /// The path to the destination directory.
   let destinationArgument = Argument<DirectoryInfo>(
-    "destination",
-    Description = "The path to the destination directory.",
+    "destination", Description = "The path to the destination directory.",
     DefaultValueFactory = (fun _ -> DirectoryInfo Environment.CurrentDirectory)).AcceptLegalFilePathsOnly()
 
   /// The schema name.

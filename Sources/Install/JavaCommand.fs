@@ -17,8 +17,7 @@ type JavaCommand(httpClient: HttpClient) as this =
 
   /// The major version of the Java development kit.
   let versionOption = Option<int>(
-    "--version", [| "-v" |],
-    HelpName = "number",
+    "--version", [| "-v" |], HelpName = "number",
     Description = "The major version of the Java development kit.",
     DefaultValueFactory = (fun _ -> 25)).AcceptOnlyFromAmong("11", "17", "21", "25")
 
