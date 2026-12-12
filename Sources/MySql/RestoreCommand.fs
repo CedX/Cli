@@ -58,7 +58,7 @@ type RestoreCommand() as this =
 
   /// Imports the specified SQL dump into the database.
   member private _.ImportSqlDump(file: FileInfo, connectionUri: Uri) =
-    let object = nonNull (Path.GetFileNameWithoutExtension file.Name)
+    let object = Path.GetFileNameWithoutExtension file.Name
     printn $"Importing: {object}"
 
     let query = HttpUtility.ParseQueryString connectionUri.Query
