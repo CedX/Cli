@@ -11,5 +11,5 @@ httpClient.DefaultRequestHeaders.Add("User-Agent", $".NET/{Environment.Version} 
 
 for name in ["Binary"; "Text"] do
   let file = $"{name.ToLowerInvariant()}-extensions"
-  let json = httpClient.GetStringAsync($"{file}/main/{file}.json").GetAwaiter().GetResult()
+  let json = httpClient.GetStringAsync $"{file}/main/{file}.json" |> Async.Await |> Async.RunSynchronouslyImmediate
   File.WriteAllText($"Resources/Text/{name}Extensions.json", json)

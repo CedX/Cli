@@ -5,7 +5,6 @@ open System
 open System.CommandLine
 open System.IO
 open System.Net.Http
-open System.Threading.Tasks
 
 /// Downloads and installs the latest OpenJDK release.
 type JavaCommand(httpClient: HttpClient) as this =
@@ -35,7 +34,7 @@ type JavaCommand(httpClient: HttpClient) as this =
       eprintfn "You must run this command in an elevated prompt."
       1
     else
-      let archive = this.DownloadArchive(version).GetAwaiter().GetResult()
+      let archive = this.DownloadArchive version |> Async.RunSynchronouslyImmediate
       let executable = Path.Join(destinationPath, if OperatingSystem.IsWindows() then @"bin\java.exe" else "bin/java")
 
       printn $@"Extracting the archive into the directory ""{destinationPath}""..."
@@ -49,7 +48,7 @@ type JavaCommand(httpClient: HttpClient) as this =
 
   /// Downloads the OpenJDK release corresponding to the specified version.
   /// Returns the path to the downloaded archive.
-  member private _.DownloadArchive(version: int): Task<FileInfo> = task {
+  member private _.DownloadArchive(version: int): Async<FileInfo> = async {
     let platform, architecture, extension =
       if OperatingSystem.IsMacOS() then "macOS", "aarch64", "tar.gz"
       elif OperatingSystem.IsWindows() then "windows", "x64", "zip"
@@ -58,8 +57,8 @@ type JavaCommand(httpClient: HttpClient) as this =
     let file = $"microsoft-jdk-{version}-{platform}-{architecture}.{extension}"
     printn $@"Downloading the file ""{file}""..."
 
-    let! bytes = httpClient.GetByteArrayAsync $"https://aka.ms/download-jdk/{file}"
+    let! bytes = httpClient.GetByteArrayAsync $"https://aka.ms/download-jdk/{file}" |> Async.Await
     let tempFile = $"{Path.GetTempFileName()}{extension}"
-    do! File.WriteAllBytesAsync(tempFile, bytes)
+    do! File.WriteAllBytesAsync(tempFile, bytes) |> Async.Await
     return FileInfo tempFile
   }

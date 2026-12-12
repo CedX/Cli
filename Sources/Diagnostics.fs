@@ -20,7 +20,7 @@ module Architecture =
 module Diagnostics =
 
   /// Returns the architecture of the specified Windows executable.
-  [<SupportedOSPlatform("windows")>]
+  [<SupportedOSPlatform "windows">]
   let getExecutableArchitecture (path: string): Architecture =
     use stream = File.OpenRead path
     use reader = new BinaryReader(stream)

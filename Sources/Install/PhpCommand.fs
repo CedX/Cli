@@ -9,7 +9,6 @@ open System.IO
 open System.Net.Http
 open System.Net.Http.Json
 open System.ServiceProcess
-open System.Threading.Tasks
 
 /// Represents a PHP release.
 type PhpRelease = {
@@ -47,8 +46,8 @@ type PhpCommand(httpClient: HttpClient) as this =
       eprintfn "You must run this command in an elevated prompt."
       2
     else
-      let version = this.FetchLatestVersion().GetAwaiter().GetResult()
-      let archive = this.DownloadArchive(version).GetAwaiter().GetResult()
+      let version = this.FetchLatestVersion() |> Async.RunSynchronouslyImmediate
+      let archive = this.DownloadArchive version |> Async.RunSynchronouslyImmediate
       let executable = Path.Join(destinationPath, if OperatingSystem.IsWindows() then "php.exe" else "bin/php")
 
       use serviceController = new ServiceController "W3SVC"
@@ -67,22 +66,22 @@ type PhpCommand(httpClient: HttpClient) as this =
 
   /// Downloads the PHP release corresponding to the specified version.
   /// Returns the path to the downloaded archive.
-  member private _.DownloadArchive(version: Version): Task<FileInfo> = task {
+  member private _.DownloadArchive(version: Version): Async<FileInfo> = async {
     let vs = if version >= Version "8.4.0" then "vs17" else "vs16"
     let architecture = (string Architecture.Current).ToLowerInvariant()
     let file = $"php-{version}-nts-Win32-{vs}-{architecture}.zip"
     printn $@"Downloading the file ""{file}""..."
 
-    let! bytes = httpClient.GetByteArrayAsync $"https://downloads.php.net/~windows/releases/archives/{file}"
+    let! bytes = httpClient.GetByteArrayAsync $"https://downloads.php.net/~windows/releases/archives/{file}" |> Async.Await
     let tempFile = $"{Path.GetTempFileName()}.zip"
-    do! File.WriteAllBytesAsync(tempFile, bytes)
+    do! File.WriteAllBytesAsync(tempFile, bytes) |> Async.Await
     return FileInfo tempFile
   }
 
   /// Fetches the latest version number of PHP releases.
-  member private _.FetchLatestVersion(): Task<Version> = task {
+  member private _.FetchLatestVersion(): Async<Version> = async {
     printn "Fetching the list of PHP releases..."
-    match! httpClient.GetFromJsonAsync<Dictionary<string, PhpRelease>> "https://www.php.net/releases/?json" with
+    match! httpClient.GetFromJsonAsync<Dictionary<string, PhpRelease>> "https://www.php.net/releases/?json" |> Async.Await with
     | Null -> return failwith "Unable to fetch the list of PHP releases."
     | NonNull releases -> return releases |> Seq.head |> fun release -> Version.Parse release.Value.Version
   }

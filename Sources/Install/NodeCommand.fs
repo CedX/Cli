@@ -7,7 +7,6 @@ open System.IO
 open System.Net.Http
 open System.Net.Http.Json
 open System.Text.RegularExpressions
-open System.Threading.Tasks
 
 /// Represents a Node.js release.
 type NodeRelease = {
@@ -35,8 +34,8 @@ type NodeCommand(httpClient: HttpClient) as this =
       eprintfn "You must run this command in an elevated prompt."
       1
     else
-      let version = this.FetchLatestVersion().GetAwaiter().GetResult()
-      let archive = this.DownloadArchive(version).GetAwaiter().GetResult()
+      let version = this.FetchLatestVersion() |> Async.RunSynchronouslyImmediate
+      let archive = this.DownloadArchive version |> Async.RunSynchronouslyImmediate
       let executable = Path.Join(destinationPath, if OperatingSystem.IsWindows() then "node.exe" else "bin/node")
 
       printn $@"Extracting the archive into the directory ""{destinationPath}""..."
@@ -53,7 +52,7 @@ type NodeCommand(httpClient: HttpClient) as this =
 
   /// Downloads the Node.js release corresponding to the specified version.
   /// Returns the path to the downloaded archive.
-  member private _.DownloadArchive(version: Version): Task<FileInfo> = task {
+  member private _.DownloadArchive(version: Version): Async<FileInfo> = async {
     let platform, architecture, extension =
       if OperatingSystem.IsMacOS() then "darwin", "arm64", "tar.gz"
       elif OperatingSystem.IsWindows() then "win", "x64", "zip"
@@ -62,17 +61,17 @@ type NodeCommand(httpClient: HttpClient) as this =
     let file = $"node-v{version}-{platform}-{architecture}.{extension}"
     printn $@"Downloading the file ""{file}""..."
 
-    let! bytes = httpClient.GetByteArrayAsync $"https://nodejs.org/dist/v{version}/{file}"
+    let! bytes = httpClient.GetByteArrayAsync $"https://nodejs.org/dist/v{version}/{file}" |> Async.Await
     let tempFile = $"{Path.GetTempFileName()}{extension}"
-    do! File.WriteAllBytesAsync(tempFile, bytes)
+    do! File.WriteAllBytesAsync(tempFile, bytes) |> Async.Await
     return FileInfo tempFile
   }
 
   /// Fetches the latest version number of Node.js releases.
-  member private _.FetchLatestVersion(): Task<Version> = task {
+  member private _.FetchLatestVersion(): Async<Version> = async {
     printn "Fetching the list of Node.js releases..."
     let versionPattern = Regex @"^v\d+(\.\d+){2}$"
-    match! httpClient.GetFromJsonAsync<NodeRelease list> "https://nodejs.org/dist/index.json" with
+    match! httpClient.GetFromJsonAsync<NodeRelease list> "https://nodejs.org/dist/index.json" |> Async.Await with
     | Null -> return failwith "Unable to fetch the list of Node.js releases."
     | NonNull releases ->
       return

@@ -6,7 +6,6 @@ open System.CommandLine
 open System.IO
 open System.Net.Http
 open System.Net.Http.Json
-open System.Threading.Tasks
 
 /// Represents a PowerShell release.
 type PowerShellRelease = {
@@ -34,8 +33,8 @@ type PowerShellCommand(httpClient: HttpClient) as this =
       eprintfn "You must run this command in an elevated prompt."
       1
     else
-      let version = this.FetchLatestVersion().GetAwaiter().GetResult()
-      let archive = this.DownloadArchive(version).GetAwaiter().GetResult()
+      let version = this.FetchLatestVersion() |> Async.RunSynchronouslyImmediate
+      let archive = this.DownloadArchive version |> Async.RunSynchronouslyImmediate
       let executable = Path.Join(destinationPath, if OperatingSystem.IsWindows() then "pwsh.exe" else "pwsh")
 
       printn $@"Extracting the archive into the directory ""{destinationPath}""..."
@@ -49,7 +48,7 @@ type PowerShellCommand(httpClient: HttpClient) as this =
 
   /// Downloads the PowerShell release corresponding to the specified version.
   /// Returns the path to the downloaded archive.
-  member private _.DownloadArchive(version: Version): Task<FileInfo> = task {
+  member private _.DownloadArchive(version: Version): Async<FileInfo> = async {
     let platform, architecture, extension =
       if OperatingSystem.IsMacOS() then "osx", "arm64", "tar.gz"
       elif OperatingSystem.IsWindows() then "win", "x64", "zip"
@@ -58,17 +57,17 @@ type PowerShellCommand(httpClient: HttpClient) as this =
     let file = $"powershell-{version}-{platform}-{architecture}.{extension}"
     printn $@"Downloading the file ""{file}""..."
 
-    let! bytes = httpClient.GetByteArrayAsync $"https://github.com/PowerShell/PowerShell/releases/download/v{version}/{file}"
+    let! bytes = httpClient.GetByteArrayAsync $"https://github.com/PowerShell/PowerShell/releases/download/v{version}/{file}" |> Async.Await
     let tempFile = $"{Path.GetTempFileName()}{extension}"
-    do! File.WriteAllBytesAsync(tempFile, bytes)
+    do! File.WriteAllBytesAsync(tempFile, bytes) |> Async.Await
     return FileInfo tempFile
   }
 
   /// Fetches the latest version number of PowerShell releases.
-  member private _.FetchLatestVersion(): Task<Version> = task {
+  member private _.FetchLatestVersion(): Async<Version> = async {
     printn "Fetching the list of PowerShell releases..."
     let metadataUrl = "https://raw.githubusercontent.com/PowerShell/PowerShell/master/tools/metadata.json"
-    match! httpClient.GetFromJsonAsync<PowerShellRelease> metadataUrl with
+    match! httpClient.GetFromJsonAsync<PowerShellRelease> metadataUrl |> Async.Await with
     | Null -> return failwith "Unable to fetch the list of PowerShell releases."
     | NonNull release -> return Version.Parse release.StableReleaseTag[1..]
   }
