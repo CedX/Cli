@@ -1,0 +1,7 @@
+{
+	"bin": {"MyApp": "Distributable/Program.js"},
+	"description": "My Application - Version 1.0.0",
+	"name": "@cedx/my-app",
+	"type": "module",
+	"version": "1.0.0"
+}
