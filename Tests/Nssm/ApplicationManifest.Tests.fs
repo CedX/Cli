@@ -11,7 +11,8 @@ type ApplicationManifestTests() =
 
   [<TestMethod>]
   member _.Read() =
-    for file in Path.Join(AppContext.BaseDirectory, "../Tests/Fixtures") |> Directory.EnumerateFiles do
+    let fixtures = Path.Join(AppContext.BaseDirectory, "../Tests/Fixtures")
+    for file in Directory.EnumerateFiles(fixtures, "appsettings.*", SearchOption.AllDirectories) do
       let manifest = ApplicationManifest.Read file
       Should.beEmpty manifest.Description
       Should.beEmpty manifest.Environment
