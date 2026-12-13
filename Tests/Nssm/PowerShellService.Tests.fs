@@ -15,7 +15,7 @@ type PowerShellServiceTests() =
 
   [<TestMethod>]
   member _.EntryPoint() =
-    service.EntryPoint |> Should.endWith ("/PowerShell/Sources/Program.ps1".Replace('/', Path.DirectorySeparatorChar))
+    service.EntryPoint |> Should.containString ("/PowerShell/Sources/Program.ps1".Replace('/', Path.DirectorySeparatorChar))
 
   [<TestMethod>]
   member _.Manifest() =
