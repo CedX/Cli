@@ -5,25 +5,22 @@ open System.IO
 /// Contains operations for creating service applications.
 module ServiceFactory =
 
+  /// TODO
+  let private tryCreateService (serviceDirectory: string) (sourceFile: string): Service option =
+    match (Path.GetExtension sourceFile |> defaultIfNull "").ToLowerInvariant() with
+    | ".cs" | ".fs" -> Some (DotNetService serviceDirectory)
+    | ".js" | ".ts" -> Some (NodeService serviceDirectory)
+    | ".psm1" | ".ps1" -> Some (PowerShellService serviceDirectory)
+    | _ -> None
+
   /// Creates a new service from the specified application directory.
   let newService (path: string): Service =
-    let sources =
+    let service =
       Service.SourceFolders
-      |> Seq.collect (fun folder -> Directory.EnumerateFiles(Path.Join(path, folder)))
-      |> Seq.toArray
-
-    let mutable index = 0
-    let mutable service: Service option = None
-    while service.IsNone && index < sources.Length do
-      let file = sources[index]
-      index <- index + 1
-
-      service <-
-        match (Path.GetExtension file |> defaultIfNull "").ToLowerInvariant() with
-        | ".cs" | ".fs" -> Some (DotNetService file)
-        | ".js" | ".ts" -> Some (NodeService file)
-        | ".psm1" | ".ps1" -> Some (PowerShellService file)
-        | _ -> None
+      |> Seq.map (fun folder -> Path.Join(path, folder))
+      |> Seq.filter Directory.Exists
+      |> Seq.collect Directory.EnumerateFiles
+      |> Seq.tryPick (tryCreateService path)
 
     match service with
     | Some object -> object

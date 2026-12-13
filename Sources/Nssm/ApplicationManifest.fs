@@ -11,6 +11,14 @@ open System.Xml.Serialization
 [<XmlRoot "Configuration">]
 type ApplicationManifest() =
 
+  /// Creates a new application manifest from the specified dictionary.
+  static let ofDictionary (dictionary: IDictionary) = ApplicationManifest(
+    Description = (match dictionary["Description"] with :? string as value -> value | _ -> ""),
+    Environment = (match dictionary["Environment"] with :? string as value -> value | _ -> ""),
+    Id = (match dictionary["Id"] with :? string as value -> value | _ -> ""),
+    Name = (match dictionary["Name"] with :? string as value -> value | _ -> "")
+  )
+
   /// The application description.
   member val Description = "" with get, set
 
@@ -25,22 +33,13 @@ type ApplicationManifest() =
 
   /// Reads the application manifest located at the specified path.
   static member Read(path: string): ApplicationManifest =
-    let emptyManifest = ApplicationManifest()
-    match (Path.GetExtension path |> defaultIfNull "").ToLowerInvariant() with
-    | ".config" | ".xml" ->
-      use xmlReader = XmlReader.Create path
-      XmlSerializer(typeof<ApplicationManifest>).Deserialize xmlReader :?> ApplicationManifest|null |> defaultIfNull emptyManifest
-    | ".json" ->
-      JsonSerializer.Deserialize<ApplicationManifest>(File.ReadAllText path, JsonSerializerOptions.Web) |> defaultIfNull emptyManifest
-    | ".psd1" ->
-      path |> Automation.parsePowerShellDataFile |> Result.defaultValue (Hashtable()) |> ApplicationManifest.OfDictionary
-    | _ ->
-      emptyManifest
+    let manifest =
+      match (Path.GetExtension path |> defaultIfNull "").ToLowerInvariant() with
+      | ".config" | ".xml" ->
+        use xmlReader = XmlReader.Create path
+        XmlSerializer(typeof<ApplicationManifest>).Deserialize xmlReader :?> ApplicationManifest|null
+      | ".json" -> JsonSerializer.Deserialize<ApplicationManifest>(File.ReadAllText path, JsonSerializerOptions.Web)
+      | ".psd1" -> path |> Automation.parsePowerShellDataFile |> Result.defaultValue (Hashtable()) |> ofDictionary
+      | _ -> null
 
-  /// Creates a new application manifest from the specified dictionary.
-  static member private OfDictionary(dictionary: IDictionary) = ApplicationManifest(
-    Description = (match dictionary["Description"] with :? string as value -> value | _ -> ""),
-    Environment = (match dictionary["Environment"] with :? string as value -> value | _ -> ""),
-    Id = (match dictionary["Id"] with :? string as value -> value | _ -> ""),
-    Name = (match dictionary["Name"] with :? string as value -> value | _ -> "")
-  )
+    manifest |> defaultIfNull (ApplicationManifest())

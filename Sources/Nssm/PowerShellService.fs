@@ -29,7 +29,7 @@ type PowerShellService(path: string) as this =
 
   /// The entry point of this service.
   override _.EntryPoint =
-    if entryPoint.Length > 0 then $@"-File ""{entryPoint}"" -ExecutionPolicy Bypass -NonInteractive -NoProfile"
+    if entryPoint.Length > 0 then $@"-ExecutionPolicy Bypass -File ""{entryPoint}"" -NonInteractive -NoProfile"
     else failwith "Unable to resolve the service entry point."
 
   /// The name of the environment variable storing the service environment.

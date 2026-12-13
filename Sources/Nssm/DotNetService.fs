@@ -41,7 +41,9 @@ type DotNetService(path: string) as this =
   do
     let manifestPath =
       Service.SourceFolders
-      |> Seq.collect (fun folder -> Directory.EnumerateFiles(Path.Join(this.Path, folder), "*.*sproj"))
+      |> Seq.map (fun folder -> Path.Join(this.Path, folder))
+      |> Seq.filter Directory.Exists
+      |> Seq.collect (fun path -> Directory.EnumerateFiles(path, "*.*sproj"))
       |> Seq.exactlyOne
 
     use xmlReader = XmlReader.Create manifestPath

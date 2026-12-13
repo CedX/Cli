@@ -35,13 +35,13 @@ module Diagnostics =
   /// Runs the specified command with the `--version` argument, and returns its standard output.
   let getExecutableVersion (command: string): string =
     let startInfo = ProcessStartInfo(command, ["--version"], CreateNoWindow = true, RedirectStandardOutput = true)
-    let message = $"Command failed: {startInfo.FileName} {startInfo.Arguments}".TrimEnd()
+    let error = $"Command failed: {startInfo.FileName} {startInfo.Arguments}".TrimEnd()
 
     match Process.Start startInfo with
-    | Null -> failwith message
+    | Null -> failwith error
     | NonNull disposable ->
       use startedProcess = disposable
       let stdout = startedProcess.StandardOutput.ReadToEnd().Trim()
       startedProcess.WaitForExit()
-      if startedProcess.ExitCode <> 0 then failwith message
+      if startedProcess.ExitCode <> 0 then failwith error
       stdout

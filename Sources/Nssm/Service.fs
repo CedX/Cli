@@ -14,10 +14,14 @@ type Service(path: string) =
       Service.SourceFolders
       |> Seq.collect (fun folder -> ["config"; "json"; "psd1"; "xml"] |> Seq.map (fun ext -> Path.Join(path, $"{folder}/appsettings.{ext}")))
       |> Seq.filter File.Exists
-      |> Seq.exactlyOne
+      |> Seq.tryExactlyOne
 
-    manifest <- ApplicationManifest.Read manifestPath
-    if String.IsNullOrWhiteSpace manifest.Id then failwith "Unable to locate the service manifest."
+    let error = "Unable to locate the service manifest."
+    match manifestPath with
+    | None -> failwith error
+    | Some file ->
+      manifest <- ApplicationManifest.Read file
+      if String.IsNullOrWhiteSpace manifest.Id then failwith error
 
   /// The list of folders to search for service sources.
   static member SourceFolders = [|
@@ -44,7 +48,7 @@ type Service(path: string) =
   /// The path to the service root directory.
   member _.Path
     with get() = path
-    and set(value: string) = path <- value
+    and set(value: string) = path <- value |> Path.GetFullPath |> Path.TrimEndingDirectorySeparator
 
   /// The program used to run this service.
   abstract Program: string with get
