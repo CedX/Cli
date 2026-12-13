@@ -1,9 +1,8 @@
-namespace Belin.Cli.Services
+namespace Belin.Cli.Nssm
 
 open Belin.Cli
 open System
 open System.IO
-open System.Management.Automation
 
 /// Represents a PowerShell service.
 type PowerShellService(path: string) as this =
@@ -29,8 +28,8 @@ type PowerShellService(path: string) as this =
       if not (String.IsNullOrWhiteSpace rootModule) then entryPoint <- Path.GetFullPath(rootModule, this.Path)
 
   /// The entry point of this service.
-  override val EntryPoint =
-    if entryPoint.Length > 0 then $@"-ExecutionPolicy Bypass -File ""{entryPoint}"" -NoLogo -NoProfile -NonInteractive"
+  override _.EntryPoint =
+    if entryPoint.Length > 0 then $@"-File ""{entryPoint}"" -ExecutionPolicy Bypass -NonInteractive -NoProfile"
     else failwith "Unable to resolve the service entry point."
 
   /// The name of the environment variable storing the service environment.

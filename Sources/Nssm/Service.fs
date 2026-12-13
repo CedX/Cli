@@ -11,13 +11,21 @@ type Service(path: string) =
 
   do
     let manifestPath =
-      ["Sources/Server/Application"; "Sources/Server"; "Sources/Application"; "Sources"]
+      Service.SourceFolders
       |> Seq.collect (fun folder -> ["config"; "json"; "psd1"; "xml"] |> Seq.map (fun ext -> Path.Join(path, $"{folder}/appsettings.{ext}")))
       |> Seq.filter File.Exists
       |> Seq.exactlyOne
 
     manifest <- ApplicationManifest.Read manifestPath
     if String.IsNullOrWhiteSpace manifest.Id then failwith "Unable to locate the service manifest."
+
+  /// The list of folders to search for service sources.
+  static member SourceFolders = [|
+    "Sources/Server/Application"
+    "Sources/Server"
+    "Sources/Application"
+    "Sources"
+  |]
 
   /// The entry point of this service.
   abstract EntryPoint: string with get
@@ -26,7 +34,7 @@ type Service(path: string) =
   abstract EnvironmentVariable: string with get
 
   /// Value indicating whether the service uses a 32-bit process.
-  member val Is32Bit = not Environment.Is64BitOperatingSystem with get, set
+  member val Is32Bit: bool = not Environment.Is64BitOperatingSystem with get, set
 
   /// The service manifest.
   member _.Manifest

@@ -1,7 +1,5 @@
-namespace Belin.Cli.Services
+namespace Belin.Cli.Nssm
 
-open Belin.Cli
-open System
 open System.IO
 
 /// Contains operations for creating service applications.
@@ -10,8 +8,8 @@ module ServiceFactory =
   /// Creates a new service from the specified application directory.
   let newService (path: string): Service =
     let sources =
-      Directory.EnumerateFiles(Path.Join(path, "Sources/Server"))
-      |> Seq.append (Directory.EnumerateFiles(Path.Join(path, "Sources")))
+      Service.SourceFolders
+      |> Seq.collect (fun folder -> Directory.EnumerateFiles(Path.Join(path, folder)))
       |> Seq.toArray
 
     let mutable index = 0

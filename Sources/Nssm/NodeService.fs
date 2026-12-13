@@ -1,10 +1,8 @@
-namespace Belin.Cli.Services
+namespace Belin.Cli.Nssm
 
-open Belin.Cli
 open System
 open System.Collections.Generic
 open System.IO
-open System.Management.Automation
 open System.Text.Json
 
 /// Represents the contents of a `package.json` file.
@@ -42,7 +40,7 @@ type NodeService(path: string) as this =
     | Some dictionary -> entryPoint <- dictionary |> Seq.head |> fun entry -> Path.GetFullPath(entry.Value, this.Path)
 
   /// The entry point of this service.
-  override val EntryPoint =
+  override _.EntryPoint =
     if entryPoint.Length > 0 then entryPoint
     else failwith "Unable to resolve the service entry point."
 

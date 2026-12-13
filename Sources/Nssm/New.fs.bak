@@ -21,7 +21,7 @@ type NssmNew() =
   let nssmPath =
     getApplicationInfo "nssm"
     |> Option.map (fun applicationInfo -> applicationInfo.Path)
-    |> Option.defaultValue (Nssm.getPath Architecture.Current)
+    |> Option.defaultValue (NssmProgram.getPath Architecture.Current)
 
   /// The path to the root directory of the web application.
   [<Parameter(Position = 1, ValueFromPipeline = true); ValidateDirectory("The specified directory does not exist.")>]
@@ -74,8 +74,8 @@ type NssmNew() =
       if OperatingSystem.IsWindows() && Environment.Is64BitOperatingSystem && service.Is32Bit then
         programPath <- programPath.Replace(@"\Program Files\", @"\Program Files (x86)\")
 
-      Nssm.run nssmPath "install" service.Manifest.Id [programPath; service.EntryPoint]
-      for entry in properties do Nssm.run nssmPath "set" service.Manifest.Id [entry.Key; entry.Value]
+      NssmProgram.run nssmPath "install" service.Manifest.Id [programPath; service.EntryPoint]
+      for entry in properties do NssmProgram.run nssmPath "set" service.Manifest.Id [entry.Key; entry.Value]
 
       if this.Start.IsPresent then
         use serviceController = new ServiceController(service.Manifest.Id)
@@ -85,7 +85,7 @@ type NssmNew() =
       | Null -> ()
       | NonNull credential ->
         let password = if credential.Password.Length > 0 then credential.GetNetworkCredential().Password else ""
-        Nssm.run nssmPath "set" service.Manifest.Id ["ObjectName"; credential.UserName; password]
+        NssmProgram.run nssmPath "set" service.Manifest.Id ["ObjectName"; credential.UserName; password]
 
       let created = if this.Start.IsPresent then "started" else "created"
       printn $@"The service ""{service.Manifest.Id}"" has been successfully {created}.")

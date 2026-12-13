@@ -1,9 +1,7 @@
-namespace Belin.Cli.Services
+namespace Belin.Cli.Nssm
 
-open Belin.Cli
 open System
 open System.IO
-open System.Management.Automation
 open System.Xml
 open System.Xml.Serialization
 
@@ -42,8 +40,8 @@ type DotNetService(path: string) as this =
 
   do
     let manifestPath =
-      Directory.EnumerateFiles(Path.Join(this.Path, "Sources/Server"), "*.*proj")
-      |> Seq.append (Directory.EnumerateFiles(Path.Join(this.Path, "Sources"), "*.*proj"))
+      Service.SourceFolders
+      |> Seq.collect (fun folder -> Directory.EnumerateFiles(Path.Join(this.Path, folder), "*.*sproj"))
       |> Seq.exactlyOne
 
     use xmlReader = XmlReader.Create manifestPath
@@ -68,7 +66,7 @@ type DotNetService(path: string) as this =
     if not (String.IsNullOrWhiteSpace project.Platforms) then this.Is32Bit <- project.Platforms.Split ';' |> Array.contains "x86"
 
   /// The entry point of this service.
-  override val EntryPoint =
+  override _.EntryPoint =
     if entryPoint.Length > 0 then entryPoint
     else failwith "Unable to resolve the service entry point."
 

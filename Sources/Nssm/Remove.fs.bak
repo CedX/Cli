@@ -20,7 +20,7 @@ type NssmRemove() =
   let nssmPath =
     getApplicationInfo "nssm"
     |> Option.map (fun applicationInfo -> applicationInfo.Path)
-    |> Option.defaultValue (Nssm.getPath Architecture.Current)
+    |> Option.defaultValue (NssmProgram.getPath Architecture.Current)
 
   /// The path to the root directory of the web application.
   [<Parameter(Position = 1, ValueFromPipeline = true); ValidateDirectory("The specified directory does not exist.")>]
@@ -47,5 +47,5 @@ type NssmRemove() =
 
     use serviceController = new ServiceController(service.Manifest.Id)
     ServiceProcess.stopService serviceController
-    Nssm.run nssmPath "remove" service.Manifest.Id ["confirm"]
+    NssmProgram.run nssmPath "remove" service.Manifest.Id ["confirm"]
     printn $@"The service ""{service.Manifest.Id}"" has been successfully removed.")

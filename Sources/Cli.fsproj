@@ -69,6 +69,10 @@
 
 		<Compile Include="Nssm/ApplicationManifest.fs" />
 		<Compile Include="Nssm/Service.fs" />
+		<Compile Include="Nssm/DotNetService.fs" />
+		<Compile Include="Nssm/NodeService.fs" />
+		<Compile Include="Nssm/PowerShellService.fs" />
+		<Compile Include="Nssm/ServiceFactory.fs" />
 		<!-- <Compile Include="Nssm/*Command.fs" />
 		<Compile Include="Nssm/*Module.fs" /> -->
 
