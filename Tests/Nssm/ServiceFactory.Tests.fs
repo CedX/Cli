@@ -12,5 +12,6 @@ type ServiceFactoryTests() =
   [<TestMethod>]
   member _.NewService() =
     let fixtures = Path.Join(AppContext.BaseDirectory, "../Tests/Fixtures")
-    ServiceFactory.newService $"{fixtures}/Node" |> Should.beOfType<NodeService>
-    ServiceFactory.newService $"{fixtures}/PowerShell" |> Should.beOfType<PowerShellService>
+    ServiceFactory.newService (Path.Join(fixtures, "DotNet")) |> Should.beOfType<DotNetService>
+    ServiceFactory.newService (Path.Join(fixtures, "Node")) |> Should.beOfType<NodeService>
+    ServiceFactory.newService (Path.Join(fixtures, "PowerShell")) |> Should.beOfType<PowerShellService>
