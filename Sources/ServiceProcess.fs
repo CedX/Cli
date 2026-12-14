@@ -17,7 +17,7 @@ module NssmProgram =
 
   /// Runs a NSSM command.
   let run (nssmPath: string) (command: string) (service: string) (arguments: string seq) =
-    let startInfo = ProcessStartInfo(nssmPath, [command; service] |> Seq.append arguments, CreateNoWindow = true, RedirectStandardError = true)
+    let startInfo = ProcessStartInfo(nssmPath, Seq.append [command; service] arguments, CreateNoWindow = true, RedirectStandardError = true)
     match Process.Start startInfo with
     | Null -> failwith ($"Command failed: {startInfo.FileName} {startInfo.Arguments}".TrimEnd())
     | NonNull disposable ->
@@ -36,13 +36,13 @@ module ServiceProcess =
   /// Starts the service managed by the specified controller.
   let startService (serviceController: ServiceController) =
     if serviceController.Status = ServiceControllerStatus.Stopped then
-      printn $"Starting the {serviceController.ServiceName} service..."
+      printn $@"Starting the ""{serviceController.ServiceName}"" service..."
       serviceController.Start()
       serviceController.WaitForStatus ServiceControllerStatus.Running
 
   /// Stops the service managed by the specified controller.
   let stopService (serviceController: ServiceController) =
     if serviceController.Status = ServiceControllerStatus.Running then
-      printn $"Stopping the {serviceController.ServiceName} service..."
+      printn $@"Stopping the ""{serviceController.ServiceName}"" service..."
       serviceController.Stop()
       serviceController.WaitForStatus ServiceControllerStatus.Stopped
