@@ -13,6 +13,7 @@ startProcess "git" $"push origin v{Version}"
 
 writeOutput "Publishing the package..."
 startProcess "dotnet" "pack --no-build --output Temp/NuGet"
+removeItem "Sources/bin"
 
 let apiKey = Environment.GetEnvironmentVariable "NUGET_API_KEY"
 Directory.EnumerateFiles("Temp/NuGet", "*.nupkg")
