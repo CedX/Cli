@@ -39,7 +39,7 @@ type ApplicationManifest() =
         use xmlReader = XmlReader.Create path
         XmlSerializer(typeof<ApplicationManifest>).Deserialize xmlReader :?> ApplicationManifest|null
       | ".json" -> JsonSerializer.Deserialize<ApplicationManifest>(File.ReadAllText path, JsonSerializerOptions.Web)
-      | ".psd1" -> path |> Automation.parsePowerShellDataFile |> Result.defaultValue (Hashtable()) |> ofDictionary
+      | ".psd1" -> path |> PowerShell.parseDataFile |> Result.defaultValue (Hashtable()) |> ofDictionary
       | _ -> null
 
     manifest |> defaultIfNull (ApplicationManifest())

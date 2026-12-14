@@ -19,7 +19,7 @@ type PowerShellService(path: string) as this =
         name <> "PSModules" && name <> "PSScriptAnalyzerSettings")
       |> Seq.exactlyOne
 
-    match Automation.parsePowerShellDataFile manifestPath with
+    match PowerShell.parseDataFile manifestPath with
     | Error error -> failwith error
     | Ok manifest ->
       let rootModule = string manifest["RootModule"]
