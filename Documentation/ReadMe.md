@@ -3,18 +3,15 @@
 such as database management, service management and software installation.
 
 > [!CAUTION]
-> This module is dedicated to personal/side projects.  
+> This tool is dedicated to personal/side projects.  
 > **Use at your own risk!** No support will be provided.
 
 ## Quick start
-Install the latest version of **Belin CLI**
-with [PSResourceGet](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.psresourceget) package manager:
+Install the latest version of **Belin CLI** with [NuGet](https://www.nuget.org) package manager:
 
 ```powershell
-Install-PSResource Belin.Cli
+dotnet tool install Belin.Cli --global
 ```
-
-For detailed instructions, see the [installation guide](Installation.md).
 
 ## Usage
 TODO To be doumented!
