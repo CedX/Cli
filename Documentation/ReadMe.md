@@ -10,7 +10,7 @@ such as database management, service management and software installation.
 Install the latest version of **Belin CLI** with [NuGet](https://www.nuget.org) package manager:
 
 ```powershell
-dotnet tool install Belin.Cli --global
+dotnet tool install --global Belin.Cli
 ```
 
 ## Usage
