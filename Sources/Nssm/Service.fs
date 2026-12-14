@@ -45,6 +45,18 @@ type Service(path: string) =
     with get() = manifest
     and set(value: ApplicationManifest) = manifest <- value
 
+  /// The NSSM settings associated with this service.
+  member this.NssmSettings = dict [
+    "AppDirectory", this.Path
+    "AppEnvironmentExtra", $"{this.EnvironmentVariable}={this.Manifest.Environment}"
+    "AppNoConsole", "1"
+    "AppStderr", Path.Join(this.Path, @"Temp\Error.log")
+    "AppStdout", Path.Join(this.Path, @"Temp\Output.log")
+    "Description", this.Manifest.Description
+    "DisplayName", this.Manifest.Name
+    "Start", "SERVICE_AUTO_START"
+  ]
+
   /// The path to the service root directory.
   member _.Path
     with get() = path
