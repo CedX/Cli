@@ -74,7 +74,7 @@
 		<Compile Include="Nssm/PowerShellService.fs" />
 		<Compile Include="Nssm/ServiceFactory.fs" />
 		<Compile Include="Nssm/*Command.fs" />
-		<!-- <Compile Include="Nssm/*Module.fs" /> -->
+		<Compile Include="Nssm/*Module.fs" />
 
 		<Compile Include="RootCommand.fs" />
 		<Compile Include="Container.fs" />
