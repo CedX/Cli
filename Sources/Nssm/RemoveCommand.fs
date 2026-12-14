@@ -5,7 +5,6 @@ open Belin.Which
 open System
 open System.CommandLine
 open System.IO
-open System.Management.Automation
 open System.ServiceProcess
 
 /// Unregisters a Windows service based on [NSSM](https://nssm.cc).
@@ -16,18 +15,6 @@ type RemoveCommand() as this =
   let pathArgument =
     Argument<DirectoryInfo>("path", Description = "The path to the root directory.",
       DefaultValueFactory = (fun _ -> DirectoryInfo Environment.CurrentDirectory)).AcceptExistingOnly()
-
-  /// Gets application information for the specified command.
-  let getApplicationInfo (command: string): ApplicationInfo option =
-    ScriptBlock.Create("Get-Command $args[0]").Invoke [| command |]
-    |> Seq.map (fun psObject -> psObject.BaseObject :?> ApplicationInfo)
-    |> Seq.tryHead
-
-  /// The absolute path to the NSSM executable.
-  let nssmPath =
-    getApplicationInfo "nssm"
-    |> Option.map (fun applicationInfo -> applicationInfo.Path)
-    |> Option.defaultValue (NssmProgram.getPath Architecture.Current)
 
   do
     this.Arguments.Add pathArgument
@@ -42,13 +29,18 @@ type RemoveCommand() as this =
       eprintfn "You must run this command in an elevated prompt."
       2
     else
-      let service = ServiceFactory.newService (parseResult.GetRequiredValue(pathArgument).FullName)
-      if not (ServiceProcess.serviceExists service.Manifest.Id) then
-        eprintfn $@"The service ""{service.Manifest.Id}"" does not exist."
+      let serviceId = ServiceFactory.newService (parseResult.GetRequiredValue(pathArgument).FullName) |> _.Manifest.Id
+      if not (ServiceProcess.serviceExists serviceId) then
+        eprintfn $@"The service ""{serviceId}"" does not exist."
         3
       else
-        use serviceController = new ServiceController(service.Manifest.Id)
-        ServiceProcess.stopService serviceController
-        NssmProgram.run nssmPath "remove" service.Manifest.Id ["confirm"]
-        printn $@"The service ""{service.Manifest.Id}"" has been successfully removed."
+        this.RemoveService serviceId
+        printn $@"The service ""{serviceId}"" has been successfully removed."
         0
+
+  /// Removes the NSSM service with the specified identifier.
+  member private _.RemoveService(id: string) =
+    let nssmPath = which("nssm").First |> Option.defaultValue (NssmProgram.getPath Architecture.Current)
+    use serviceController = new ServiceController(id)
+    ServiceProcess.stopService serviceController
+    NssmProgram.run nssmPath "remove" id ["confirm"]

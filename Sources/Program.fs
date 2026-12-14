@@ -16,7 +16,7 @@ let services =
   |> Container.configureCommands
 
 // Start the application.
-let args = Environment.GetCommandLineArgs() |> Array.skip 1
+let args = Environment.GetCommandLineArgs() |> Array.tail
 Environment.ExitCode <-
   services
     .BuildServiceProvider()
