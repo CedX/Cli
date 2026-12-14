@@ -36,7 +36,6 @@
 	<ItemGroup>
 		<None Include="../Icon.png" Pack="true" PackagePath="" />
 		<None Include="../ReadMe.md" Pack="true" PackagePath="" />
-		<PackageReference Update="FSharp.Core" Version="11.0.102" />
 		<PackageReference Include="Belin.Sql.FSharp" Version="2027.1.0" />
 		<PackageReference Include="Belin.Which.FSharp" Version="2026.11.0" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
