@@ -1,6 +1,6 @@
 import {createServer} from "node:http";
 
-const server = createServer((request, response) => {
+const server = createServer((_, response) => {
 	response.statusCode = 200;
 	response.setHeader("Content-Type", "text/plain");
 	response.end("Hello, World!");

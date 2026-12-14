@@ -63,8 +63,7 @@ type DotNetService(path: string) as this =
     if String.IsNullOrWhiteSpace project.OutDir then
       project <- {| project with OutDir = Path.Join(this.Path, "Binaries") |}
 
-    let assembly = Path.GetFullPath($"{project.AssemblyName}.dll", project.OutDir)
-    if File.Exists assembly then entryPoint <- assembly
+    entryPoint <- Path.GetFullPath($"{project.AssemblyName}.dll", project.OutDir)
     if not (String.IsNullOrWhiteSpace project.Platforms) then this.Is32Bit <- project.Platforms.Split ';' |> Array.contains "x86"
 
   /// The entry point of this service.

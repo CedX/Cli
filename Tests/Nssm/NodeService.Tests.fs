@@ -15,7 +15,7 @@ type NodeServiceTests() =
 
   [<TestMethod>]
   member _.EntryPoint() =
-    service.EntryPoint |> Should.containString ("/Node/Distributable/Program.js".Replace('/', Path.DirectorySeparatorChar))
+    service.EntryPoint |> Should.endWith ("/Node/Distributable/Program.js".Replace('/', Path.DirectorySeparatorChar))
 
   [<TestMethod>]
   member _.Manifest() =

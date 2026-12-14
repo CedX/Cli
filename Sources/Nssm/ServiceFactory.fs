@@ -5,10 +5,10 @@ open System.IO
 /// Contains operations for creating service applications.
 module ServiceFactory =
 
-  /// TODO
+  /// Attempts to create a service based on the extension of the specified source file.
   let private tryCreateService (serviceDirectory: string) (sourceFile: string): Service option =
     match (Path.GetExtension sourceFile |> defaultIfNull "").ToLowerInvariant() with
-    | ".cs" | ".fs" -> Some (DotNetService serviceDirectory)
+    | ".cs" | ".csproj" | ".fs" | ".fsproj" -> Some (DotNetService serviceDirectory)
     | ".js" | ".ts" -> Some (NodeService serviceDirectory)
     | ".psm1" | ".ps1" -> Some (PowerShellService serviceDirectory)
     | _ -> None

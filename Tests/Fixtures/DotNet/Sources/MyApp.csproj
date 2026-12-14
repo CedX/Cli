@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<Description>My Application - Version 1.0.0</Description>
+		<Version>2026.11.0</Version>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<AssemblyName>Belin.Cli.Tests.MyApp</AssemblyName>
+		<OutDir>../../../../Binaries</OutDir>
+		<TargetFramework>net11.0</TargetFramework>
+	</PropertyGroup>
+</Project>
