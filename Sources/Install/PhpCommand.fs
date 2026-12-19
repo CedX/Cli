@@ -67,7 +67,11 @@ type PhpCommand(httpClient: HttpClient) as this =
   /// Downloads the PHP release corresponding to the specified version.
   /// Returns the path to the downloaded archive.
   member private _.DownloadArchive(version: Version): Async<FileInfo> = async {
-    let vs = if version >= Version "8.4.0" then "vs17" else "vs16"
+    let vs =
+      if version >= Version "8.6.0" then "vs18"
+      elif version >= Version "8.4.0" then "vs17"
+      else "vs16"
+
     let architecture = (string Architecture.Current).ToLowerInvariant()
     let file = $"php-{version}-nts-Win32-{vs}-{architecture}.zip"
     printn $@"Downloading the file ""{file}""..."
