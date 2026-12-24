@@ -8,8 +8,8 @@ module ServiceFactory =
   /// Attempts to create a service based on the extension of the specified source file.
   let private tryCreateService (serviceDirectory: string) (sourceFile: string): Service option =
     match (Path.GetExtension sourceFile |> defaultIfNull "").ToLowerInvariant() with
-    | ".cs" | ".csproj" | ".fs" | ".fsproj" -> Some (DotNetService serviceDirectory)
-    | ".js" | ".ts" -> Some (NodeService serviceDirectory)
+    | ".cs" | ".csproj" | ".fs" | ".fsi" | ".fsproj" -> Some (DotNetService serviceDirectory)
+    | ".cjs" | ".cts" | ".js" | ".mjs" | ".mts" | ".ts" -> Some (NodeService serviceDirectory)
     | ".psm1" | ".ps1" -> Some (PowerShellService serviceDirectory)
     | _ -> None
 
