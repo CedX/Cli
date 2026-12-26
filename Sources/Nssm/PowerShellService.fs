@@ -33,7 +33,7 @@ type PowerShellService(path: string) as this =
     else failwith "Unable to resolve the service entry point."
 
   /// The name of the environment variable storing the service environment.
-  override val EnvironmentVariable = "PODE_ENVIRONMENT"
+  override _.EnvironmentVariable = "PODE_ENVIRONMENT"
 
   /// The program used to run this service.
-  override val Program = if OperatingSystem.IsWindows() then "pwsh.exe" else "pwsh"
+  override _.Program = if OperatingSystem.IsWindows() then "pwsh.exe" else "pwsh"
